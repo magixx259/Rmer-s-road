@@ -1,4 +1,8 @@
-# M2006 Bench Firmware
+# M2006 Bench Firmware · 单电机台架
+
+STM32F427 bench firmware for a single M2006 motor. The build depends on an external board support package.
+
+[工程目录](bench-fw/)　·　[源码入口](bench-fw/bench_main.c)　·　[测试记录](bench-fw/bench2/m2006-bench-record.md)
 
 用于 RoboMaster 开发板 A 型（STM32F427）与 C610 + M2006 的最小测试固件。仓库包含两个已验证版本：无需遥控的自动循环测试，以及 DR16 遥控开环电流控制。
 
@@ -16,6 +20,8 @@
 
 ## 固件版本
 
+下表和后续命令中的文件路径均相对于 [bench-fw](bench-fw/) 目录。
+
 | 文件 | 行为 | 是否需要遥控 |
 | --- | --- | --- |
 | `bench1/bench1.hex` | 停 1 秒 → 缓升 2 秒 → 转 4 秒 → 缓降 2 秒 → 停 2 秒，循环执行 | 否 |
@@ -23,7 +29,7 @@
 
 `bench2/m2006-bench-record.md` 记录了已验证的电机 ID、CAN 接口和测试结果。
 
-根目录的 `bench_main.c` 与 `dr16.c/.h` 对应遥控控制版本的源码；`build/bench.hex` 是该版本的已编译固件。
+`bench-fw/` 目录下的 `bench_main.c` 与 `dr16.c/.h` 对应遥控控制版本的源码；`build/bench.hex` 是该版本的已编译固件。
 
 ## 遥控版使用方式
 
@@ -36,10 +42,12 @@
 
 ## 构建
 
-该工程依赖本机的 ARM GNU Toolchain、CMake、Ninja，以及 `D:/ARBATOS/projects/INFANTRY-A` 的 STM32 HAL 头文件和源文件。
+每个命令块均从仓库根目录开始。
+
+该工程依赖本机的 ARM GNU Toolchain、CMake、Ninja，以及外部 STM32 HAL 与板级支持文件。[CMakeLists.txt](bench-fw/CMakeLists.txt) 中的绝对路径依赖原开发环境。仓库未附这些依赖，克隆后不能直接独立构建。
 
 ```bat
-cd /d D:\bench-fw
+cd bench-fw
 build.cmd
 ```
 
@@ -56,15 +64,16 @@ build/bench.hex
 需要 ST-Link 通过 SWD 连接 A 板。
 
 ```bat
-cd /d D:\bench-fw
+cd bench-fw
 flash.cmd
 ```
 
-`flash.cmd` 使用 OpenOCD 烧录 `build/bench.hex`，并执行写后校验和复位。若要烧录归档版本，可将对应 `.hex` 文件传给 `flash_any.cmd`。
+`flash.cmd` 使用 OpenOCD 烧录 `build/bench.hex`，并执行写后校验和复位。若要烧录归档版本，可将对应 `.hex` 文件传给 `flash_any.cmd`。下面两条归档命令按版本二选一。
 
 ```bat
-flash_any.cmd D:\bench-fw\bench1\bench1.hex
-flash_any.cmd D:\bench-fw\bench2\bench2.hex
+cd bench-fw
+flash_any.cmd bench1\bench1.hex
+flash_any.cmd bench2\bench2.hex
 ```
 
 ## 安全事项
